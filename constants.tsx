@@ -1,0 +1,98 @@
+
+import { SlideData, MarketData, TractionData } from './types';
+
+export const PITCH_CONTENT: SlideData[] = [
+  {
+    id: 1,
+    type: 'title',
+    title: 'SchoolWay',
+    subtitle: 'Mobility platform for school transport fleets. Automated tracking and safety updates.',
+    mediaUrl: 'app-demo.mp4' // Change this to your filename (e.g., 'my-app.gif')
+  },
+  {
+    id: 2,
+    type: 'content',
+    title: 'The Problem',
+    points: [
+      'GPS trackers track the bus, not the child.',
+      '75% of parents refuse service due to safety anxiety.',
+      'Drivers make dangerous phone calls while driving to manage no-shows.'
+    ]
+  },
+  {
+    id: 3,
+    type: 'content',
+    title: 'The Solution',
+    points: [
+      'Digital passenger lists for drivers.',
+      'Automatic boarding notifications for parents.',
+      'Fleet automation that allows operators to scale without more staff.'
+    ]
+  },
+  {
+    id: 4,
+    type: 'chart',
+    visualType: 'traction',
+    title: 'Traction: Validated in <60 Days',
+    points: [
+      '24 buses converted to paid contracts in 45 days.',
+      '100% driver retention during pilot.',
+      'Paid pilot with leading 60+ bus fleet in Tbilisi.'
+    ]
+  },
+  {
+    id: 5,
+    type: 'content',
+    title: 'Why We Win',
+    points: [
+      'Zero-Hardware: Smartphone-only deployment ($0 upfront).',
+      'Revenue Growth: We help fleets unlock anxious parents.',
+      'Zero-Training UX: Built for non-technical drivers.'
+    ]
+  },
+  {
+    id: 6,
+    type: 'chart',
+    visualType: 'market',
+    title: '500,000+ Private Bus Market',
+    points: [
+      'Validation: Georgia & Kazakhstan (10k buses).',
+      'Growth: Brazil, Mexico, Indonesia (270k buses).',
+      'Revenue: $54M ARR Opportunity at $9/bus/mo.'
+    ]
+  },
+  {
+    id: 7,
+    type: 'team',
+    title: 'The Team',
+    points: [
+      'Mikheil (CTO) & Founder CEO.',
+      'Second-time co-founders.',
+      'Scaled previous startup (Dentos) to 80% market share.'
+    ]
+  },
+  {
+    id: 8,
+    type: 'content',
+    title: 'The Goal',
+    points: [
+      'Bootstrapped and profitable unit economics.',
+      'Seeking Seed Round in Q2 2026.',
+      'Milestone: Dominate the Tbilisi market with 500+ buses.'
+    ]
+  }
+];
+
+export const MARKET_DATA: MarketData[] = [
+  { name: 'LATAM (Brazil/Mex)', value: 150000, color: '#3DA9FC' },
+  { name: 'SE Asia (Indonesia)', value: 120000, color: '#FDCB6E' },
+  { name: 'CIS (Georgia/Kaz)', value: 10000, color: '#38B000' },
+  { name: 'Rest of World', value: 220000, color: '#CED4DA' }
+];
+
+export const TRACTION_DATA: TractionData[] = [
+  { day: 0, buses: 0 },
+  { day: 15, buses: 4 },
+  { day: 30, buses: 12 },
+  { day: 45, buses: 24 }
+];
