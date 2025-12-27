@@ -7,26 +7,28 @@ export const PITCH_CONTENT: SlideData[] = [
     type: 'title',
     title: 'SchoolWay',
     subtitle: 'Mobility platform for school transport fleets. Automated tracking and safety updates.',
-    mediaUrl: 'app-demo.mp4' // Change this to your filename (e.g., 'my-app.gif')
+    // Using local Demo.gif
+    mediaUrl: '/Demo.gif'
   },
   {
     id: 2,
     type: 'content',
     title: 'The Problem',
     points: [
-      'GPS trackers track the bus, not the child.',
-      '75% of parents refuse service due to safety anxiety.',
-      'Drivers make dangerous phone calls while driving to manage no-shows.'
+      'Revenue Loss: 75% of parents refuse bus services because they don\'t know if their child actually boarded.',
+      'Operational Chaos: Drivers make dangerous phone calls to manage no-shows while driving.',
+      'The Scale Bottleneck: Managers cannot supervise thousands of unrecorded phone interactions, making it impossible to add new buses.'
     ]
   },
   {
     id: 3,
     type: 'content',
     title: 'The Solution',
+    subtitle: 'We built a mobile-first platform that eliminates manual coordination.',
     points: [
-      'Digital passenger lists for drivers.',
-      'Automatic boarding notifications for parents.',
-      'Fleet automation that allows operators to scale without more staff.'
+      'Digital Passenger Lists: Drivers see instantly who is absent.',
+      'Auto-Notifications: Parents get boarding/arrival alerts automatically.',
+      'The Result: Fleets double student enrollment by solving "Safety Anxiety".'
     ]
   },
   {
@@ -79,6 +81,17 @@ export const PITCH_CONTENT: SlideData[] = [
       'Bootstrapped and profitable unit economics.',
       'Seeking Seed Round in Q2 2026.',
       'Milestone: Dominate the Tbilisi market with 500+ buses.'
+    ]
+  },
+  {
+    id: 9,
+    type: 'content',
+    title: "Let's Scale Together",
+    subtitle: "Join the mobility revolution. We are ready for the next phase of growth.",
+    points: [
+      "Email: giorgi@schoolway.app",
+      "Phone: +995 551 309 900",
+      "Website: SchoolWay.app"
     ]
   }
 ];

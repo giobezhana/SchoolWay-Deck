@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { SlideData } from '../types';
 import { TractionVisual, MarketVisual } from './Visuals';
 import { Logo } from './Logo';
@@ -10,145 +10,273 @@ interface SlideProps {
 }
 
 export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
+  const [loadError, setLoadError] = useState(false);
+
+  // Reset error state when the media URL changes
+  useEffect(() => {
+    setLoadError(false);
+  }, [data.mediaUrl]);
+
   if (!isActive) return null;
 
   const isVideo = (url: string) => {
-    return url.match(/\.(mp4|webm|ogg)$/i);
+    return url && url.match(/\.(mp4|webm|ogg)$/i);
+  };
+
+  const renderVisual = () => {
+    if (data.visualType === 'traction') return <TractionVisual />;
+    if (data.visualType === 'market') return <MarketVisual />;
+
+    // Team visual
+    if (data.type === 'team') {
+      return (
+        <div className="flex flex-col items-center gap-10">
+          <div className="flex -space-x-10">
+            <img className="w-28 h-28 lg:w-32 lg:h-32 rounded-[2.5rem] border-[6px] border-white shadow-2xl object-cover transform -rotate-12 hover:-rotate-3 transition-transform duration-500" src="https://picsum.photos/seed/mikheil/300" alt="Mikheil" />
+            <img className="w-28 h-28 lg:w-32 lg:h-32 rounded-[2.5rem] border-[6px] border-white shadow-2xl object-cover transform rotate-12 hover:rotate-3 transition-transform duration-500" src="https://picsum.photos/seed/ceo/300" alt="Founder" />
+          </div>
+          <div className="text-center">
+            <p className="text-[10px] font-black text-[#3DA9FC] uppercase tracking-[0.4em] mb-4">Expert Founders</p>
+            <p className="text-[#2E2E2E] text-2xl lg:text-3xl font-bold max-w-sm leading-tight">Built & Scaled Dentos to 80% market share</p>
+          </div>
+        </div>
+      );
+    }
+
+    // Direct Media Display (Phone Mockup)
+    if (data.mediaUrl) {
+      // For the title slide, show the GIF directly without the phone mockup
+      if (data.type === 'title') {
+        return (
+          <div className="relative w-full h-full flex items-center justify-center p-0 lg:p-2">
+            <img
+              src={data.mediaUrl}
+              alt="Product Demo"
+              className="w-full h-full object-contain rounded-[2.5rem] shadow-2xl"
+            />
+          </div>
+        );
+      }
+
+      return (
+        <div className="relative w-full h-full flex items-center justify-center p-4">
+          {/* Phone Frame */}
+          <div className="relative h-full max-h-[95%] aspect-[9/19] bg-black rounded-[2.5rem] p-3 shadow-[0_50px_100px_-20px_rgba(50,50,93,0.25),0_30px_60px_-30px_rgba(0,0,0,0.3)] border-4 border-[#333] ring-1 ring-white/20 transition-all duration-700 select-none">
+
+            {/* Screen Container */}
+            <div className="relative w-full h-full bg-white rounded-[2rem] overflow-hidden">
+
+              {/* Dynamic Island / Notch Area */}
+              <div className="absolute top-0 left-0 w-full h-12 z-20 flex justify-center pt-2">
+                <div className="w-[35%] h-7 bg-black rounded-full flex items-center justify-end px-2 gap-1.5">
+                  <div className="w-1.5 h-1.5 rounded-full bg-green-500/50 animate-pulse"></div>
+                </div>
+              </div>
+
+              {/* Status Bar Mockup */}
+              <div className="absolute top-0 left-0 w-full h-10 z-10 flex justify-between items-center px-5 pt-1">
+                <div className="text-[10px] font-bold text-slate-900">9:41</div>
+                <div className="flex gap-1.5">
+                  <div className="w-4 h-2.5 bg-slate-900 rounded-[2px]"></div>
+                </div>
+              </div>
+
+              {!loadError ? (
+                isVideo(data.mediaUrl) ? (
+                  <video
+                    key={data.mediaUrl}
+                    src={data.mediaUrl}
+                    className="w-full h-full object-cover"
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                  />
+                ) : (
+                  <img
+                    src={data.mediaUrl}
+                    alt="Product Demo"
+                    className="w-full h-full object-cover"
+                    loading="eager"
+                    onError={(e) => {
+                      console.warn("Image load failed:", data.mediaUrl);
+                      setLoadError(true);
+                    }}
+                  />
+                )
+              ) : (
+                <div className="w-full h-full bg-slate-50 flex flex-col items-center justify-center p-8 text-center gap-4">
+                  <div className="w-16 h-16 bg-slate-100 rounded-3xl flex items-center justify-center text-slate-300">
+                    <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-1">Preview Unavailable</p>
+                    <p className="text-[9px] text-slate-400 leading-relaxed font-medium">
+                      {data.mediaUrl} could not be loaded.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Gloss Overlay */}
+              <div className="absolute inset-0 pointer-events-none bg-gradient-to-tr from-white/10 via-transparent to-black/5 z-30"></div>
+            </div>
+          </div>
+
+          {/* Background Ambient Glow */}
+          <div className="absolute -z-10 w-full h-full opacity-60">
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-[#3DA9FC]/20 rounded-full blur-[80px]"></div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center">
+        <div className="bg-white p-10 rounded-[2.5rem] shadow-[0_40px_80px_-20px_rgba(0,0,0,0.12)] border border-slate-50 z-10 w-full max-w-[300px] transform hover:scale-105 transition-all duration-700">
+          <div className="flex justify-between items-center mb-8">
+            <div className="w-12 h-12 bg-[#3DA9FC]/10 rounded-[1.2rem] flex items-center justify-center text-[#3DA9FC]">
+              <svg className="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.97 4.41c-.31.17-.69.17-1 0l-7.97-4.41c-.32-.17-.53-.5-.53-.88V7.5c0-.38.21-.71.53-.88l7.97-4.41c.31-.17.69-.17 1 0l7.97 4.41c.32.17.53.5.53.88v9z" /></svg>
+            </div>
+            <div className="h-7 px-4 bg-[#38B000]/10 rounded-full flex items-center justify-center border border-[#38B000]/10">
+              <span className="text-[9px] font-black text-[#38B000] tracking-[0.15em] uppercase">Live Pilot</span>
+            </div>
+          </div>
+          <div className="space-y-4">
+            <div className="h-2.5 bg-slate-100 rounded-full w-full"></div>
+            <div className="h-2.5 bg-slate-100 rounded-full w-11/12"></div>
+            <div className="h-2.5 bg-slate-100 rounded-full w-4/6"></div>
+            <div className="h-10 bg-[#3DA9FC] rounded-[1rem] w-full mt-8 flex items-center justify-center shadow-lg shadow-blue-500/20">
+              <div className="w-16 h-1 bg-white/30 rounded-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   };
 
   return (
-    <div className="w-full h-full flex flex-col p-8 md:p-12 animate-in fade-in zoom-in-95 duration-700">
-      <div className="flex-1">
-        {data.type === 'title' ? (
-          <div className="grid md:grid-cols-2 gap-12 items-center h-full">
-            <div className="flex flex-col items-start text-left space-y-8">
-              <Logo className="w-56 h-auto mb-2" />
-              <div className="space-y-4">
-                <h1 className="text-6xl md:text-8xl font-bold text-[#2E2E2E] tracking-tight leading-[1.1]">
-                  {data.title}
-                </h1>
-                <p className="text-xl md:text-2xl text-slate-500 max-w-lg leading-relaxed font-medium">
-                  {data.subtitle}
+    <div className="w-full h-full flex flex-col pt-12 pb-16 px-16 lg:pt-16 lg:pb-20 lg:px-40 animate-in fade-in zoom-in-95 duration-700 overflow-hidden">
+      <div className="h-full flex flex-col">
+        {/* Header Section inside slide */}
+        <div className="flex items-center gap-6 mb-8 lg:mb-12">
+          {data.type !== 'title' && (
+            <>
+              <div className="w-16 h-2 bg-[#3DA9FC] rounded-full"></div>
+              <h2 className="text-4xl lg:text-6xl font-bold text-[#2E2E2E] tracking-tight">
+                {data.title}
+              </h2>
+            </>
+          )}
+        </div>
+
+        {/* Main Content Grid */}
+        <div className={`${(data.mediaUrl || data.visualType || data.type === 'team') ? 'grid md:grid-cols-2 gap-12 lg:gap-24' : 'max-w-5xl mx-auto w-full'} flex-1 items-center min-h-0`}>
+          <div className="space-y-8 lg:space-y-12">
+            {/* Title slide variant */}
+            {data.type === 'title' && data.subtitle && (
+              <div className="space-y-8 lg:space-y-10 relative">
+                {/* Ambient Glow */}
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] h-[140%] bg-[#3DA9FC]/5 rounded-full blur-[100px] -z-10 pointer-events-none"></div>
+
+                <Logo className="h-36 lg:h-48 w-auto mb-6 relative z-10" />
+                <p className="text-3xl lg:text-5xl text-[#2E2E2E] leading-tight font-semibold tracking-tight relative z-10">
+                  <span className="text-[#3DA9FC]">Mobility platform</span> for school transport fleets. <span className="text-[#3DA9FC]">Automated tracking</span> and safety updates.
                 </p>
               </div>
-              <div className="flex gap-4 pt-4">
-                <div className="bg-[#3DA9FC]/10 text-[#3DA9FC] px-6 py-3 rounded-2xl text-xs font-bold tracking-widest uppercase border border-[#3DA9FC]/20">
-                  Logistics
-                </div>
-                <div className="bg-[#FDCB6E]/10 text-[#FDCB6E] px-6 py-3 rounded-2xl text-xs font-bold tracking-widest uppercase border border-[#FDCB6E]/20">
-                  Safety Tech
-                </div>
-              </div>
-            </div>
+            )}
 
-            <div className="relative flex justify-center items-center h-full">
-              {/* Animated Brand Backgrounds */}
-              <div className="absolute w-[400px] h-[400px] bg-[#3DA9FC]/15 rounded-full blur-[100px] -z-10 animate-pulse"></div>
-              <div className="absolute w-[300px] h-[300px] bg-[#FDCB6E]/10 rounded-full blur-[80px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 -z-10 animate-pulse delay-700"></div>
-              
-              {/* High-Fidelity Mobile Mockup */}
-              <div className="relative w-[310px] h-[630px] bg-black rounded-[3.5rem] p-3 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.25)] border-[1px] border-white/20 transform md:rotate-1 hover:rotate-0 transition-all duration-700 group overflow-hidden">
-                {/* iPhone Notch */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-7 bg-black rounded-b-3xl z-30 flex items-center justify-center">
-                   <div className="w-10 h-1 bg-white/10 rounded-full"></div>
-                </div>
-                
-                <div className="w-full h-full rounded-[2.8rem] overflow-hidden bg-slate-900 relative">
-                  {data.mediaUrl ? (
-                    isVideo(data.mediaUrl) ? (
-                      <video 
-                        key={data.mediaUrl}
-                        src={data.mediaUrl}
-                        className="w-full h-full object-cover"
-                        autoPlay 
-                        loop 
-                        muted 
-                        playsInline
-                      />
-                    ) : (
-                      <img 
-                        src={data.mediaUrl}
-                        alt="App interface"
-                        className="w-full h-full object-cover"
-                      />
-                    )
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-slate-700 space-y-4">
-                      <div className="w-12 h-12 rounded-full border-2 border-slate-800 border-t-[#3DA9FC] animate-spin"></div>
-                      <span className="text-[10px] font-bold uppercase tracking-widest opacity-50">Loading Preview</span>
-                    </div>
-                  )}
-                </div>
+            {/* Subtitle for Content Slides */}
+            {data.type === 'content' && data.subtitle && (
+              <p className="text-xl text-slate-500 mb-8 font-medium leading-relaxed max-w-3xl">
+                {data.subtitle}
+              </p>
+            )}
 
-                {/* Subtle Reflection Overlay */}
-                <div className="absolute inset-0 rounded-[3.5rem] bg-gradient-to-tr from-white/10 via-transparent to-transparent pointer-events-none"></div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="h-full flex flex-col">
-            <div className="flex items-center gap-4 mb-12">
-              <div className="w-12 h-2 bg-[#3DA9FC] rounded-full"></div>
-              <h2 className="text-5xl font-bold text-[#2E2E2E] tracking-tight">{data.title}</h2>
-            </div>
+            {/* List variant - Premium Cards Pattern */}
+            <div className="flex flex-col gap-6">
+              {data.points?.map((point, idx) => {
+                const [title, description] = point.includes(': ') ? point.split(': ') : [null, point];
 
-            <div className="grid md:grid-cols-2 gap-16 flex-1 items-start">
-              <div className="space-y-8">
-                {data.points?.map((point, idx) => (
-                  <div key={idx} className="flex gap-6 group">
-                    <div className="mt-1.5 w-7 h-7 rounded-2xl bg-white border-2 border-slate-100 flex items-center justify-center flex-shrink-0 group-hover:border-[#3DA9FC] group-hover:bg-[#3DA9FC] transition-all duration-300 shadow-sm">
-                      <div className="w-2 h-2 bg-[#3DA9FC] rounded-full group-hover:bg-white transition-colors duration-300"></div>
-                    </div>
-                    <p className="text-2xl text-[#2E2E2E] leading-relaxed font-normal opacity-90 group-hover:opacity-100 transition-opacity">
-                      {point}
-                    </p>
-                  </div>
-                ))}
-              </div>
+                // Icon selection based on content keywords
+                let iconPath = (
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                ); // Default Check
 
-              <div className="bg-[#F7F9FB] rounded-[3rem] p-12 flex items-center justify-center border border-slate-100 min-h-[400px] relative overflow-hidden">
-                {data.visualType === 'traction' && <TractionVisual />}
-                {data.visualType === 'market' && <MarketVisual />}
-                {!data.visualType && data.type === 'team' && (
-                  <div className="flex flex-col items-center gap-10">
-                    <div className="flex -space-x-8">
-                      <img className="w-28 h-28 rounded-[2rem] border-4 border-white shadow-2xl object-cover transform -rotate-6 hover:rotate-0 transition-transform" src="https://picsum.photos/seed/mikheil/300" alt="Mikheil" />
-                      <img className="w-28 h-28 rounded-[2rem] border-4 border-white shadow-2xl object-cover transform rotate-6 hover:rotate-0 transition-transform" src="https://picsum.photos/seed/ceo/300" alt="Founder" />
-                    </div>
-                    <div className="text-center">
-                      <p className="text-xs font-black text-[#3DA9FC] uppercase tracking-[0.3em] mb-3">Expert Founders</p>
-                      <p className="text-[#2E2E2E] text-2xl font-semibold max-w-sm">Built & Scaled Dentos to 80% market share</p>
-                    </div>
-                  </div>
-                )}
-                {!data.visualType && data.type === 'content' && (
-                   <div className="w-full flex flex-col items-center justify-center">
-                      <div className="bg-white p-10 rounded-[2.5rem] shadow-[0_30px_60px_-15px_rgba(0,0,0,0.1)] border border-slate-50 z-10 w-full max-w-[320px] transform hover:scale-105 transition-transform duration-500">
-                        <div className="flex justify-between items-center mb-8">
-                          <div className="w-12 h-12 bg-[#3DA9FC]/10 rounded-2xl flex items-center justify-center text-[#3DA9FC]">
-                            <svg className="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.97 4.41c-.31.17-.69.17-1 0l-7.97-4.41c-.32-.17-.53-.5-.53-.88V7.5c0-.38.21-.71.53-.88l7.97-4.41c.31-.17.69-.17 1 0l7.97 4.41c.32.17.53.5.53.88v9z"/></svg>
-                          </div>
-                          <div className="h-7 px-4 bg-[#38B000]/10 rounded-full flex items-center justify-center">
-                             <span className="text-[10px] font-black text-[#38B000] tracking-widest uppercase">Live Now</span>
-                          </div>
-                        </div>
-                        <div className="space-y-4">
-                          <div className="h-3 bg-slate-100 rounded-full w-full"></div>
-                          <div className="h-3 bg-slate-100 rounded-full w-11/12"></div>
-                          <div className="h-3 bg-slate-100 rounded-full w-4/6"></div>
-                          <div className="h-12 bg-[#3DA9FC] rounded-2xl w-full mt-8 flex items-center justify-center">
-                             <div className="w-16 h-2 bg-white/30 rounded-full"></div>
-                          </div>
-                        </div>
+                if (title?.includes('Revenue')) {
+                  // Dollar/Trend Down
+                  iconPath = (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  );
+                } else if (title?.includes('Operational')) {
+                  // Phone/Chaos
+                  iconPath = (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  );
+                } else if (title?.includes('Scale')) {
+                  // Layers/Scale
+                  iconPath = (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  );
+                } else if (title?.includes('Passenger')) {
+                  // User Group/Passenger
+                  iconPath = (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                  );
+                } else if (title?.includes('Notifications')) {
+                  // Bell
+                  iconPath = (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                  );
+                } else if (title?.includes('Result')) {
+                  // Trophy/Star
+                  iconPath = (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                  );
+                }
+
+
+                return (
+                  <div
+                    key={idx}
+                    className="flex gap-6 lg:gap-8 bg-white p-6 lg:p-8 rounded-[2rem] border border-slate-100 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_50px_-10px_rgba(61,169,252,0.15)] hover:border-[#3DA9FC]/30 hover:-translate-y-1 transition-all duration-300 group"
+                  >
+                    {/* Icon Container */}
+                    <div className="flex-shrink-0">
+                      <div className="w-14 h-14 rounded-2xl bg-[#3DA9FC]/10 flex items-center justify-center group-hover:bg-[#3DA9FC] transition-colors duration-300">
+                        <svg className="w-7 h-7 text-[#3DA9FC] group-hover:text-white transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          {iconPath}
+                        </svg>
                       </div>
-                      <div className="absolute -bottom-20 -right-20 w-64 h-64 bg-[#FDCB6E]/15 rounded-full blur-[100px]"></div>
-                      <div className="absolute -top-20 -left-20 w-64 h-64 bg-[#3DA9FC]/10 rounded-full blur-[100px]"></div>
-                   </div>
-                )}
-              </div>
+                    </div>
+
+                    {/* Content */}
+                    <div className="flex flex-col gap-2 pt-1">
+                      {title && (
+                        <h3 className="text-2xl font-bold text-[#2E2E2E] tracking-tight group-hover:text-[#3DA9FC] transition-colors duration-300">
+                          {title}
+                        </h3>
+                      )}
+                      <p className={`text-lg text-slate-500 leading-relaxed font-medium ${!title ? 'text-2xl text-[#2E2E2E]' : ''}`}>
+                        {description}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        )}
+
+          {/* Visual Container - Only render if there is something to show */}
+          {(data.mediaUrl || data.visualType || data.type === 'team') && (
+            <div className={`flex items-center justify-center h-full relative overflow-hidden ${data.type === 'title'
+              ? 'z-20'
+              : 'bg-[#F7F9FB] rounded-[3.5rem] p-4 lg:p-8 border border-slate-100 shadow-inner'
+              }`}>
+              {renderVisual()}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
