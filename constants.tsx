@@ -86,12 +86,12 @@ export const PITCH_CONTENT: SlideData[] = [
   {
     id: 9,
     type: 'content',
-    title: "Let's Scale Together",
-    subtitle: "Join the mobility revolution. We are ready for the next phase of growth.",
+    visualType: 'contact',
+    title: '24 Paid Buses in 45 Days.|This is just the start.',
+    subtitle: 'Preparing for our Seed Round in Q2 2026. Get early access to our data room and monthly updates.',
     points: [
-      "Email: giorgi@schoolway.app",
-      "Phone: +995 551 309 900",
-      "Website: SchoolWay.app"
+      'Giorgi Bezhanishvili|CEO (Ex-Dentos, 80% Market Share)|/giorgi.png|https://www.linkedin.com/in/giorgibezhanishvili/|/giorgiQR.png',
+      'Mikheil Pankvelashvili|CTO (Ex-Dentos, 15y Dev Exp)|/mikheil.png|https://www.linkedin.com/in/mikheil-pankvelashvili/|/mikheilQR.png'
     ]
   }
 ];

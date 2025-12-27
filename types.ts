@@ -5,7 +5,7 @@ export interface SlideData {
   subtitle?: string;
   points?: string[];
   type: 'title' | 'content' | 'chart' | 'team';
-  visualType?: 'traction' | 'market' | 'comparison' | 'metrics';
+  visualType?: 'traction' | 'market' | 'comparison' | 'metrics' | 'contact';
   mediaUrl?: string;
 }
 

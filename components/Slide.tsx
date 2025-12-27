@@ -160,7 +160,7 @@ export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
     }
 
     // Team visual
-    if (data.type === 'team') {
+    if (data.type === 'team' && data.visualType !== 'contact') {
       return (
         <div className="flex flex-col items-center gap-8">
           {/* Team Photos */}
@@ -194,6 +194,83 @@ export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
           <div className="text-center max-w-lg">
             <p className="text-[10px] font-black text-[#3DA9FC] uppercase tracking-[0.4em] mb-3">Second-Time Founders</p>
             <p className="text-[#2E2E2E] text-xl lg:text-2xl font-bold leading-tight">Childhood friends. 5+ years working together. We know how to build dominant businesses.</p>
+          </div>
+        </div>
+      );
+    }
+
+    // Contact / Final Slide Visual
+    if (data.visualType === 'contact') {
+      const founders = data.points?.map(p => {
+        const [name, title, img, linkedin, qr] = p.split('|');
+        return { name, title, img, linkedin, qr };
+      }) || [];
+
+      return (
+        <div className="w-full flex flex-col gap-12 lg:gap-16">
+          <div className="grid md:grid-cols-2 gap-8 lg:gap-16 items-center">
+            {/* Left: Investor Waitlist Box */}
+            <div className="bg-white p-8 lg:p-12 rounded-[2.5rem] border border-slate-100 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.08)] flex flex-col items-center text-center gap-8">
+              <div className="space-y-3">
+                <h3 className="text-2xl lg:text-3xl font-bold text-[#2E2E2E]">Join the Investor Waitlist</h3>
+                <p className="text-slate-500 text-lg">Get early access to our data room and Q1 updates.</p>
+              </div>
+
+              <button
+                className="w-full py-5 px-8 bg-[#3DA9FC] text-white text-xl font-bold rounded-2xl hover:bg-[#007CED] hover:scale-[1.02] transition-all duration-300 shadow-lg shadow-blue-500/25 flex items-center justify-center gap-3 group"
+                onClick={() => window.open('https://schoolway.app/investors', '_blank')}
+              >
+                Get Q1 Progress Report
+                <svg className="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Right: Social Proof & QR */}
+            <div className="flex flex-col gap-6">
+              {founders.map((f, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between p-5 bg-slate-50/50 rounded-3xl border border-slate-100 hover:border-[#3DA9FC]/30 hover:bg-white transition-all cursor-pointer group/row active:scale-[0.98]"
+                  onClick={() => f.linkedin && window.open(f.linkedin, '_blank')}
+                >
+                  <div className="flex items-center gap-5">
+                    <img src={f.img} alt={f.name} className="w-16 h-16 rounded-full border-2 border-white shadow-lg object-cover" />
+                    <div className="text-left">
+                      <h4 className="text-lg font-bold text-[#2E2E2E] leading-tight group-hover/row:text-[#3DA9FC] transition-colors">{f.name}</h4>
+                      <p className="text-[11px] text-slate-500 font-medium leading-normal max-w-[180px]">{f.title}</p>
+                    </div>
+                  </div>
+
+                  {/* Individual QR Code for each founder */}
+                  <div className="flex items-center gap-3 pl-5 border-l border-slate-200">
+                    <div className="w-16 h-16 bg-white p-1 rounded-xl shadow-sm border border-slate-100 flex items-center justify-center group-hover/row:border-[#3DA9FC]/30 transition-all overflow-hidden">
+                      {f.qr ? (
+                        <img src={f.qr} alt="LinkedIn QR" className="w-full h-full object-contain" />
+                      ) : (
+                        <div className="w-full h-full bg-slate-50 rounded flex flex-wrap p-0.5 gap-0.5 overflow-hidden">
+                          {Array.from({ length: 9 }).map((_, j) => (
+                            <div key={j} className={`w-[13px] h-[13px] rounded-[2px] ${Math.random() > (j % 3 === 0 ? 0.2 : 0.7) ? 'bg-slate-800' : 'bg-transparent'}`}></div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div className="hidden lg:block text-left">
+                      <p className="text-[10px] font-bold text-[#2E2E2E]">LinkedIn</p>
+                      <p className="text-[9px] text-slate-400">Scan to connect</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Professional Footer */}
+          <div className="mt-8 pt-8 border-t border-slate-100 flex justify-center">
+            <p className="text-sm text-[#2E2E2E] font-medium tracking-wide">
+              Based in Tbilisi, Georgia | Operating Globally
+            </p>
           </div>
         </div>
       );
@@ -322,16 +399,20 @@ export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
         <div className="flex flex-col items-center gap-6 mb-8 lg:mb-12">
           {data.type !== 'title' && (
             <>
-              <h2 className="text-4xl lg:text-6xl font-bold text-[#2E2E2E] tracking-tight text-center">
-                {data.title}
+              <h2 className={`font-bold text-[#2E2E2E] tracking-tight text-center ${data.visualType === 'contact' ? 'text-5xl lg:text-7xl space-y-2' : 'text-4xl lg:text-6xl'}`}>
+                {data.title.includes('|') ? (
+                  data.title.split('|').map((line, i) => (
+                    <span key={i} className="block">{line}</span>
+                  ))
+                ) : data.title}
               </h2>
-              <div className="w-24 h-1.5 bg-[#3DA9FC] rounded-full"></div>
+              <div className={`h-1.5 bg-[#3DA9FC] rounded-full ${data.visualType === 'contact' ? 'w-32 mt-4' : 'w-24'}`}></div>
             </>
           )}
         </div>
 
         {/* Main Content Grid */}
-        <div className={`${(data.mediaUrl || (data.visualType && data.visualType !== 'comparison') || data.type === 'team') ? 'grid md:grid-cols-2 gap-12 lg:gap-24' : 'max-w-5xl mx-auto w-full'} flex-1 items-center min-h-0`}>
+        <div className={`${(data.mediaUrl || (data.visualType && data.visualType !== 'comparison' && data.visualType !== 'contact') || data.type === 'team') ? 'grid md:grid-cols-2 gap-12 lg:gap-24' : 'max-w-5xl mx-auto w-full'} flex-1 items-center min-h-0`}>
           <div className="space-y-8 lg:space-y-12">
             {/* Title slide variant */}
             {data.type === 'title' && data.subtitle && (
@@ -356,8 +437,11 @@ export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
             {/* Inline Comparison Visual (full-width) */}
             {data.visualType === 'comparison' && renderVisual()}
 
+            {/* Inline Contact Visual (full-width) */}
+            {data.visualType === 'contact' && renderVisual()}
+
             {/* List variant - Premium Cards Pattern */}
-            {data.visualType !== 'comparison' && (
+            {data.visualType !== 'comparison' && data.visualType !== 'contact' && (
               <div className="flex flex-col gap-6">
                 {data.points?.map((point, idx) => {
                   const [title, description] = point.includes(': ') ? point.split(': ') : [null, point];
