@@ -156,16 +156,20 @@ export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
   };
 
   return (
-    <div className="w-full h-full flex flex-col pt-12 pb-16 px-16 lg:pt-16 lg:pb-20 lg:px-40 animate-in fade-in zoom-in-95 duration-700 overflow-hidden">
-      <div className="h-full flex flex-col">
+    <div className="w-full h-full flex flex-col pt-12 pb-16 px-16 lg:pt-16 lg:pb-20 lg:px-40 animate-in fade-in zoom-in-95 duration-700 overflow-hidden relative">
+      {/* Dynamic Background Elements */}
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gradient-to-bl from-[#3DA9FC]/5 to-transparent rounded-full blur-[100px] -z-10 pointer-events-none mix-blend-multiply" />
+      <div className="absolute bottom-0 left-0 w-[600px] h-[400px] bg-gradient-to-tr from-[#38B000]/5 to-transparent rounded-full blur-[120px] -z-10 pointer-events-none mix-blend-multiply" />
+
+      <div className="h-full flex flex-col relative z-10">
         {/* Header Section inside slide */}
-        <div className="flex items-center gap-6 mb-8 lg:mb-12">
+        <div className="flex flex-col items-center gap-6 mb-8 lg:mb-12">
           {data.type !== 'title' && (
             <>
-              <div className="w-16 h-2 bg-[#3DA9FC] rounded-full"></div>
-              <h2 className="text-4xl lg:text-6xl font-bold text-[#2E2E2E] tracking-tight">
+              <h2 className="text-4xl lg:text-6xl font-bold text-[#2E2E2E] tracking-tight text-center">
                 {data.title}
               </h2>
+              <div className="w-24 h-1.5 bg-[#3DA9FC] rounded-full"></div>
             </>
           )}
         </div>
@@ -239,25 +243,28 @@ export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
                 return (
                   <div
                     key={idx}
-                    className="flex gap-6 lg:gap-8 bg-white p-6 lg:p-8 rounded-[2rem] border border-slate-100 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_50px_-10px_rgba(61,169,252,0.15)] hover:border-[#3DA9FC]/30 hover:-translate-y-1 transition-all duration-300 group"
+                    className="flex gap-6 lg:gap-8 bg-white/80 backdrop-blur-sm p-6 lg:p-8 rounded-[2rem] border border-white/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_40px_-12px_rgba(61,169,252,0.2)] hover:border-[#3DA9FC]/40 hover:-translate-y-1 transition-all duration-500 group relative overflow-hidden stagger-item"
                   >
+                    {/* Hover Glow Effect */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-[#3DA9FC]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
                     {/* Icon Container */}
-                    <div className="flex-shrink-0">
-                      <div className="w-14 h-14 rounded-2xl bg-[#3DA9FC]/10 flex items-center justify-center group-hover:bg-[#3DA9FC] transition-colors duration-300">
-                        <svg className="w-7 h-7 text-[#3DA9FC] group-hover:text-white transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <div className="flex-shrink-0 relative z-10">
+                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#F0F7FF] to-[#E0F0FF] border border-[#3DA9FC]/10 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500 shadow-sm">
+                        <svg className="w-7 h-7 text-[#3DA9FC] drop-shadow-sm transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                           {iconPath}
                         </svg>
                       </div>
                     </div>
 
                     {/* Content */}
-                    <div className="flex flex-col gap-2 pt-1">
+                    <div className="flex flex-col gap-2 pt-1.5 relative z-10">
                       {title && (
-                        <h3 className="text-2xl font-bold text-[#2E2E2E] tracking-tight group-hover:text-[#3DA9FC] transition-colors duration-300">
+                        <h3 className="text-2xl font-bold text-[#1a1a1a] tracking-tight group-hover:text-[#0066CC] transition-colors duration-300">
                           {title}
                         </h3>
                       )}
-                      <p className={`text-lg text-slate-500 leading-relaxed font-medium ${!title ? 'text-2xl text-[#2E2E2E]' : ''}`}>
+                      <p className={`text-lg text-slate-600/90 leading-relaxed font-medium ${!title ? 'text-2xl text-[#2E2E2E]' : ''}`}>
                         {description}
                       </p>
                     </div>

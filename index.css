@@ -1,0 +1,93 @@
+/* Custom Animations matching tailwindcss-animate behavior roughly */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes zoomIn95 {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-in {
+    /* Ensure element is hidden before animation starts if feasible, 
+     though animation-fill-mode: both helps */
+    animation-fill-mode: both;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.fade-in {
+    animation-name: fadeIn;
+    animation-duration: 0.7s;
+}
+
+.zoom-in-95 {
+    animation-name: zoomIn95;
+    animation-duration: 0.7s;
+}
+
+/* Staggered Animations */
+.stagger-item {
+    opacity: 0;
+    animation: fadeInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.stagger-item:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.stagger-item:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.stagger-item:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+.stagger-item:nth-child(4) {
+    animation-delay: 0.4s;
+}
+
+.stagger-item:nth-child(5) {
+    animation-delay: 0.5s;
+}
+
+.stagger-item:nth-child(6) {
+    animation-delay: 0.65s;
+}
+
+.stagger-item:nth-child(7) {
+    animation-delay: 0.75s;
+}
+
+.stagger-item:nth-child(8) {
+    animation-delay: 0.85s;
+}
+
+.stagger-item:nth-child(n+9) {
+    animation-delay: 0.9s;
+}
