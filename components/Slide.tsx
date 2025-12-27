@@ -162,14 +162,38 @@ export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
     // Team visual
     if (data.type === 'team') {
       return (
-        <div className="flex flex-col items-center gap-10">
-          <div className="flex -space-x-10">
-            <img className="w-28 h-28 lg:w-32 lg:h-32 rounded-[2.5rem] border-[6px] border-white shadow-2xl object-cover transform -rotate-12 hover:-rotate-3 transition-transform duration-500" src="https://picsum.photos/seed/mikheil/300" alt="Mikheil" />
-            <img className="w-28 h-28 lg:w-32 lg:h-32 rounded-[2.5rem] border-[6px] border-white shadow-2xl object-cover transform rotate-12 hover:rotate-3 transition-transform duration-500" src="https://picsum.photos/seed/ceo/300" alt="Founder" />
+        <div className="flex flex-col items-center gap-8">
+          {/* Team Photos */}
+          <div className="flex gap-8 lg:gap-12">
+            {/* Mikheil */}
+            <div className="flex flex-col items-center gap-3">
+              <img
+                className="w-32 h-32 lg:w-40 lg:h-40 rounded-[2rem] border-4 border-white shadow-2xl object-cover hover:scale-105 transition-transform duration-500"
+                src="/mikheil.png"
+                alt="Mikheil - CTO"
+              />
+              <div className="text-center">
+                <p className="text-lg lg:text-xl font-bold text-[#2E2E2E]">Mikheil</p>
+                <p className="text-sm text-[#3DA9FC] font-semibold">CTO</p>
+              </div>
+            </div>
+            {/* Giorgi */}
+            <div className="flex flex-col items-center gap-3">
+              <img
+                className="w-32 h-32 lg:w-40 lg:h-40 rounded-[2rem] border-4 border-white shadow-2xl object-cover hover:scale-105 transition-transform duration-500"
+                src="/giorgi.png"
+                alt="Giorgi - CEO"
+              />
+              <div className="text-center">
+                <p className="text-lg lg:text-xl font-bold text-[#2E2E2E]">Giorgi</p>
+                <p className="text-sm text-[#3DA9FC] font-semibold">CEO</p>
+              </div>
+            </div>
           </div>
-          <div className="text-center">
-            <p className="text-[10px] font-black text-[#3DA9FC] uppercase tracking-[0.4em] mb-4">Expert Founders</p>
-            <p className="text-[#2E2E2E] text-2xl lg:text-3xl font-bold max-w-sm leading-tight">Built & Scaled Dentos to 80% market share</p>
+          {/* Tagline */}
+          <div className="text-center max-w-lg">
+            <p className="text-[10px] font-black text-[#3DA9FC] uppercase tracking-[0.4em] mb-3">Second-Time Founders</p>
+            <p className="text-[#2E2E2E] text-xl lg:text-2xl font-bold leading-tight">Childhood friends. 5+ years working together. We know how to build dominant businesses.</p>
           </div>
         </div>
       );
@@ -357,6 +381,21 @@ export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
                     // Heart/Users
                     iconPath = (
                       <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    );
+                  } else if (title?.includes('Status')) {
+                    // Rocket/Launch
+                    iconPath = (
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                    );
+                  } else if (title?.includes('Timeline')) {
+                    // Calendar
+                    iconPath = (
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    );
+                  } else if (title?.includes('Target')) {
+                    // Bullseye/Target
+                    iconPath = (
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z" />
                     );
                   } else if (title?.includes('Revenue')) {
                     // Dollar/Trend Down

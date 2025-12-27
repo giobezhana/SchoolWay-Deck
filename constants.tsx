@@ -68,19 +68,19 @@ export const PITCH_CONTENT: SlideData[] = [
     type: 'team',
     title: 'The Team',
     points: [
-      'Mikheil (CTO) & Founder CEO.',
-      'Second-time co-founders.',
-      'Scaled previous startup (Dentos) to 80% market share.'
+      'Mikheil (CTO): 15y experience. Built and scaled the tech.',
+      'Giorgi (CEO): 15y Exec/Sales. Led Dentos to 80% market share.',
+      'Key Advantage: Childhood friends who have worked together for 5+ years. We know how to turn a product into a profitable, dominant business.'
     ]
   },
   {
     id: 8,
     type: 'content',
-    title: 'The Goal',
+    title: 'The Short-Term Goal',
     points: [
-      'Bootstrapped and profitable unit economics.',
-      'Seeking Seed Round in Q2 2026.',
-      'Milestone: Dominate the Tbilisi market with 500+ buses.'
+      'Status: 100% Bootstrapped and executing fast.',
+      'Timeline: Targeting Seed Raise in Q2 2026.',
+      'Target: 500 buses and $10,000 MRR before the raise.'
     ]
   },
   {
