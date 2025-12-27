@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { SlideData } from '../types';
+import { motion, AnimatePresence } from 'framer-motion';
 import { TractionVisual, MarketVisual } from './Visuals';
 import { Logo } from './Logo';
 
@@ -11,6 +12,32 @@ interface SlideProps {
 
 export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
   const [loadError, setLoadError] = useState(false);
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [ctaState, setCtaState] = useState<'idle' | 'loading' | 'success'>('idle');
+
+  // Mouse tracking for parallax effects
+  useEffect(() => {
+    if (!isActive || data.visualType !== 'contact') return;
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const { clientX, clientY } = e;
+      const { innerWidth, innerHeight } = window;
+      const x = (clientX / innerWidth - 0.5) * 20;
+      const y = (clientY / innerHeight - 0.5) * 20;
+      setMousePos({ x, y });
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, [isActive, data.visualType]);
+
+  const handleCtaClick = () => {
+    if (ctaState !== 'idle') return;
+    setCtaState('loading');
+    setTimeout(() => {
+      setCtaState('success');
+    }, 1500);
+  };
 
   // Reset error state when the media URL changes
   useEffect(() => {
@@ -207,71 +234,207 @@ export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
       }) || [];
 
       return (
-        <div className="w-full flex flex-col gap-12 lg:gap-16">
-          <div className="grid md:grid-cols-2 gap-8 lg:gap-16 items-center">
-            {/* Left: Investor Waitlist Box */}
-            <div className="bg-white p-8 lg:p-12 rounded-[2.5rem] border border-slate-100 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.08)] flex flex-col items-center text-center gap-8">
-              <div className="space-y-3">
-                <h3 className="text-2xl lg:text-3xl font-bold text-[#2E2E2E]">Join the Investor Waitlist</h3>
-                <p className="text-slate-500 text-lg">Get early access to our data room and Q1 updates.</p>
+        <div className="w-full h-full flex flex-col gap-6 lg:gap-8 relative overflow-hidden">
+          {/* Animated Background Blobs for Slide 9 - with Mouse Parallax */}
+          <div className="absolute inset-0 -z-10 overflow-visible pointer-events-none">
+            <motion.div
+              animate={{
+                x: [0 + mousePos.x, 50 + mousePos.x, 0 + mousePos.x],
+                y: [0 + mousePos.y, 30 + mousePos.y, 0 + mousePos.y],
+                scale: [1, 1.1, 1]
+              }}
+              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+              className="absolute top-[-30%] left-[-15%] w-[700px] h-[700px] bg-blue-400/10 rounded-full blur-[120px]"
+            />
+            <motion.div
+              animate={{
+                x: [0 - mousePos.x * 1.5, -40 - mousePos.x * 1.5, 0 - mousePos.x * 1.5],
+                y: [0 - mousePos.y * 1.5, 50 - mousePos.y * 1.5, 0 - mousePos.y * 1.5],
+                scale: [1, 1.2, 1]
+              }}
+              transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+              className="absolute bottom-[-30%] right-[-10%] w-[800px] h-[800px] bg-emerald-400/10 rounded-full blur-[140px]"
+            />
+          </div>
+          <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-20 items-center">
+            {/* Left Column (60%) - Investor Waitlist Card */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.98, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: "easeOut" }}
+              className="md:col-span-7 bg-white/40 backdrop-blur-3xl p-8 lg:p-12 rounded-[3rem] border border-white/70 shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1),inset_0_0_0_1px_rgba(255,255,255,0.4)] flex flex-col items-center text-center gap-8 relative overflow-hidden group shadow-sky-900/5 h-full justify-center"
+            >
+              {/* Subtle Inner Glow */}
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-transparent to-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
+
+              <div className="space-y-4 relative z-10">
+                <motion.div
+                  whileHover={{ rotate: [0, -10, 10, 0] }}
+                  className="w-16 h-16 bg-gradient-to-br from-[#3DA9FC]/15 to-emerald-500/10 rounded-2xl flex items-center justify-center text-[#3DA9FC] mx-auto mb-4 shadow-sm border border-white/50"
+                >
+                  <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                  </svg>
+                </motion.div>
+                <h3 className="text-3xl lg:text-4xl font-extrabold text-[#111] tracking-tight leading-tight">Join the Investor Waitlist</h3>
+                <p className="text-slate-600/90 text-lg font-medium leading-relaxed max-w-[320px] mx-auto">Early access to our data room and Q1 exclusive updates.</p>
               </div>
 
-              <button
-                className="w-full py-5 px-8 bg-[#3DA9FC] text-white text-xl font-bold rounded-2xl hover:bg-[#007CED] hover:scale-[1.02] transition-all duration-300 shadow-lg shadow-blue-500/25 flex items-center justify-center gap-3 group"
-                onClick={() => window.open('https://schoolway.app/investors', '_blank')}
-              >
-                Get Q1 Progress Report
-                <svg className="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </button>
-            </div>
-
-            {/* Right: Social Proof & QR */}
-            <div className="flex flex-col gap-6">
-              {founders.map((f, i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between p-5 bg-slate-50/50 rounded-3xl border border-slate-100 hover:border-[#3DA9FC]/30 hover:bg-white transition-all cursor-pointer group/row active:scale-[0.98]"
-                  onClick={() => f.linkedin && window.open(f.linkedin, '_blank')}
+              <div className="w-full relative group/btn">
+                <motion.button
+                  whileHover={ctaState === 'idle' ? { scale: 1.02 } : {}}
+                  whileTap={ctaState === 'idle' ? { scale: 0.98 } : {}}
+                  disabled={ctaState !== 'idle'}
+                  className={`w-full py-5 px-8 rounded-2xl shadow-xl flex items-center justify-center gap-3 relative z-10 overflow-hidden transition-all duration-500 ${ctaState === 'success'
+                      ? 'bg-emerald-500 shadow-emerald-500/30'
+                      : 'bg-gradient-to-r from-[#3DA9FC] to-[#007CED] shadow-blue-500/30'
+                    } text-white text-xl font-extrabold disabled:opacity-90`}
+                  onClick={handleCtaClick}
                 >
+                  <AnimatePresence mode="wait">
+                    {ctaState === 'idle' && (
+                      <motion.div
+                        key="idle"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        className="flex items-center gap-3"
+                      >
+                        <span className="relative z-20">Get Q1 Progress Report</span>
+                        <svg className="w-6 h-6 group-hover/btn:translate-x-1.5 transition-transform duration-300 relative z-20" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                      </motion.div>
+                    )}
+                    {ctaState === 'loading' && (
+                      <motion.div
+                        key="loading"
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 1.2 }}
+                        className="flex items-center gap-3"
+                      >
+                        <svg className="animate-spin h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span>Requesting Data...</span>
+                      </motion.div>
+                    )}
+                    {ctaState === 'success' && (
+                      <motion.div
+                        key="success"
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="flex items-center gap-3"
+                      >
+                        <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span>Report Sent Successfully!</span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
+                  {/* Shimmer Effect - Only show in idle */}
+                  {ctaState === 'idle' && (
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-[100%] group-hover/btn:translate-x-[100%] transition-transform duration-[1.2s] ease-in-out z-10" />
+                  )}
+                </motion.button>
+
+                {/* Celebration Confetti (Simplified) */}
+                {ctaState === 'success' && (
+                  <div className="absolute inset-0 pointer-events-none">
+                    {[...Array(12)].map((_, i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ opacity: 1, scale: 0, x: 0, y: 0 }}
+                        animate={{
+                          opacity: [1, 1, 0],
+                          scale: [0, 1.2, 0.5],
+                          x: (Math.random() - 0.5) * 300,
+                          y: -Math.random() * 200 - 50,
+                          rotate: Math.random() * 360
+                        }}
+                        transition={{ duration: 1.5, ease: "easeOut" }}
+                        className="absolute left-1/2 top-1/2 w-3 h-3 rounded-sm"
+                        style={{
+                          backgroundColor: i % 2 === 0 ? '#3DA9FC' : '#38B000',
+                          marginLeft: '-6px',
+                          marginTop: '-6px'
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+
+            {/* Right Column (40%) - Founder Profiles */}
+            <div className="md:col-span-5 flex flex-col gap-4 h-full justify-center">
+              {founders.map((f, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.6, delay: 0.4 + (i * 0.15) }}
+                  onClick={() => f.linkedin && window.open(f.linkedin, '_blank')}
+                  className="flex items-center justify-between p-5 bg-white/25 backdrop-blur-2xl rounded-[2rem] border border-white/60 shadow-sm hover:shadow-2xl hover:bg-white/70 hover:-translate-y-0.5 transition-all cursor-pointer group active:scale-[0.98] relative overflow-hidden"
+                >
+                  {/* Subtle Border Glow on Hover */}
+                  <div className="absolute inset-0 border-2 border-[#3DA9FC]/0 group-hover:border-[#3DA9FC]/10 rounded-[2rem] transition-colors duration-500 pointer-events-none" />
+
                   <div className="flex items-center gap-5">
-                    <img src={f.img} alt={f.name} className="w-16 h-16 rounded-full border-2 border-white shadow-lg object-cover" />
+                    <div className="relative">
+                      <img src={f.img} alt={f.name} className="w-16 h-16 rounded-full border-2 border-white shadow-lg object-cover ring-4 ring-blue-500/5 group-hover:ring-blue-500/20 transition-all duration-700" />
+                      <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-blue-600 rounded-full border-2 border-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                        <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764c.966 0 1.75.79 1.75 1.764s-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" /></svg>
+                      </div>
+                    </div>
                     <div className="text-left">
-                      <h4 className="text-lg font-bold text-[#2E2E2E] leading-tight group-hover/row:text-[#3DA9FC] transition-colors">{f.name}</h4>
-                      <p className="text-[11px] text-slate-500 font-medium leading-normal max-w-[180px]">{f.title}</p>
+                      <h4 className="text-2xl font-extrabold text-[#111] leading-tight group-hover:text-[#3DA9FC] transition-colors">{f.name}</h4>
+                      <p className="text-[13px] text-slate-500 font-bold leading-normal max-w-[180px] mt-1 opacity-80">{f.title}</p>
                     </div>
                   </div>
 
-                  {/* Individual QR Code for each founder */}
-                  <div className="flex items-center gap-3 pl-5 border-l border-slate-200">
-                    <div className="w-16 h-16 bg-white p-1 rounded-xl shadow-sm border border-slate-100 flex items-center justify-center group-hover/row:border-[#3DA9FC]/30 transition-all overflow-hidden">
+                  {/* Individual QR Code */}
+                  <div className="flex flex-col items-center gap-2 pl-6 border-l border-slate-300/30">
+                    <div className="w-16 h-16 bg-white p-1 rounded-xl shadow-lg border border-slate-100 flex items-center justify-center group-hover:border-blue-500/30 transition-all overflow-hidden bg-gradient-to-br from-white to-slate-50 relative group/qr scale-110">
                       {f.qr ? (
-                        <img src={f.qr} alt="LinkedIn QR" className="w-full h-full object-contain" />
+                        <img src={f.qr} alt="LinkedIn QR" className="w-full h-full object-contain relative z-10" />
                       ) : (
-                        <div className="w-full h-full bg-slate-50 rounded flex flex-wrap p-0.5 gap-0.5 overflow-hidden">
-                          {Array.from({ length: 9 }).map((_, j) => (
-                            <div key={j} className={`w-[13px] h-[13px] rounded-[2px] ${Math.random() > (j % 3 === 0 ? 0.2 : 0.7) ? 'bg-slate-800' : 'bg-transparent'}`}></div>
-                          ))}
-                        </div>
+                        <div className="w-full h-full bg-slate-100/50 rounded animate-pulse" />
                       )}
                     </div>
-                    <div className="hidden lg:block text-left">
-                      <p className="text-[10px] font-bold text-[#2E2E2E]">LinkedIn</p>
-                      <p className="text-[9px] text-slate-400">Scan to connect</p>
-                    </div>
+                    <p className="text-[9px] font-black text-slate-800 tracking-tighter opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-300">REVIEW DATA</p>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
 
-          {/* Professional Footer */}
-          <div className="mt-8 pt-8 border-t border-slate-100 flex justify-center">
-            <p className="text-sm text-[#2E2E2E] font-medium tracking-wide">
-              Based in Tbilisi, Georgia | Operating Globally
+          {/* Professional Footer with Status Indicators */}
+          {/* Professional Footer with Status Indicators */}
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 1.2 }}
+            className="mt-auto pt-4 border-t border-slate-200/50 grid grid-cols-3 items-center"
+          >
+            <div className="flex gap-4">
+              <motion.div animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }} transition={{ duration: 2, repeat: Infinity, delay: 0 }} className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+              <motion.div animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }} transition={{ duration: 2, repeat: Infinity, delay: 0.6 }} className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <motion.div animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.6, 0.3] }} transition={{ duration: 2, repeat: Infinity, delay: 1.2 }} className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+            </div>
+
+            <p className="text-[10px] text-slate-400 font-black tracking-[0.4em] uppercase text-center whitespce-nowrap">
+              Based in Tbilisi | Operating Globally
             </p>
-          </div>
+
+            <p className="text-[9px] text-slate-300 font-bold uppercase tracking-widest text-right opacity-60">
+              STRICTLY CONFIDENTIAL • © 2026 SCHOOLWAY
+            </p>
+          </motion.div>
         </div>
       );
     }
@@ -399,14 +562,26 @@ export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
         <div className="flex flex-col items-center gap-6 mb-8 lg:mb-12">
           {data.type !== 'title' && (
             <>
-              <h2 className={`font-bold text-[#2E2E2E] tracking-tight text-center ${data.visualType === 'contact' ? 'text-5xl lg:text-7xl space-y-2' : 'text-4xl lg:text-6xl'}`}>
+              <motion.h2
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
+                className={`font-extrabold text-[#111] tracking-tight text-center ${data.visualType === 'contact' ? 'text-5xl lg:text-7xl leading-[1.1]' : 'text-4xl lg:text-6xl'}`}
+              >
                 {data.title.includes('|') ? (
                   data.title.split('|').map((line, i) => (
-                    <span key={i} className="block">{line}</span>
+                    <span key={i} className={`block ${i === 1 && data.visualType === 'contact' ? 'text-transparent bg-clip-text bg-gradient-to-r from-[#3DA9FC] to-emerald-500 opacity-90' : ''}`}>
+                      {line}
+                    </span>
                   ))
                 ) : data.title}
-              </h2>
-              <div className={`h-1.5 bg-[#3DA9FC] rounded-full ${data.visualType === 'contact' ? 'w-32 mt-4' : 'w-24'}`}></div>
+              </motion.h2>
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: data.visualType === 'contact' ? 120 : 96 }}
+                transition={{ duration: 1, delay: 0.4, ease: "circOut" }}
+                className={`h-2 bg-gradient-to-r from-blue-500 via-[#3DA9FC] to-emerald-500 rounded-full ${data.visualType === 'contact' ? 'mt-4 shadow-lg shadow-blue-500/20' : ''}`}
+              />
             </>
           )}
         </div>
