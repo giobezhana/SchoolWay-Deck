@@ -33,13 +33,12 @@ export const PITCH_CONTENT: SlideData[] = [
   },
   {
     id: 4,
-    type: 'chart',
-    visualType: 'traction',
-    title: 'Traction: Validated in <60 Days',
+    type: 'content',
+    title: 'From zero to paid contracts in 45 days.',
     points: [
-      '24 buses converted to paid contracts in 45 days.',
-      '100% driver retention during pilot.',
-      'Paid pilot with leading 60+ bus fleet in Tbilisi.'
+      'Velocity: 24 buses converted to paid contracts within the first 6 weeks.',
+      'Pipeline: 40+ additional buses scheduled for Q1 rollout.',
+      'Engagement: 100% driver retention during the pilot phase.'
     ]
   },
   {

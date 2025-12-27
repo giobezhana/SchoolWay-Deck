@@ -192,7 +192,7 @@ export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
 
             {/* Subtitle for Content Slides */}
             {data.type === 'content' && data.subtitle && (
-              <p className="text-xl text-slate-500 mb-8 font-medium leading-relaxed max-w-3xl">
+              <p className="text-xl text-slate-500 mb-8 font-medium leading-relaxed max-w-3xl text-center mx-auto">
                 {data.subtitle}
               </p>
             )}
