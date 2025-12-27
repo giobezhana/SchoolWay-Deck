@@ -27,6 +27,138 @@ export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
     if (data.visualType === 'traction') return <TractionVisual />;
     if (data.visualType === 'market') return <MarketVisual />;
 
+
+    // Comparison visual (Old Way vs SchoolWay) - DRAMATIC OVERHAUL
+    if (data.visualType === 'comparison' && data.points && data.points.length === 2) {
+      // Parse benefits from subtitle (pipe-delimited: title|description|title|description...)
+      const benefits = data.subtitle ? data.subtitle.split('|').reduce((acc: { title: string, description: string }[], item, idx, arr) => {
+        if (idx % 2 === 0 && arr[idx + 1]) {
+          acc.push({ title: item, description: arr[idx + 1] });
+        }
+        return acc;
+      }, []) : [];
+
+      // Parse comparison cards (pipe-delimited: label|mainText|metric)
+      const parseCard = (point: string) => {
+        const parts = point.split('|');
+        return { label: parts[0], mainText: parts[1] || '', metric: parts[2] || '' };
+      };
+
+      const oldWay = parseCard(data.points[0]);
+      const newWay = parseCard(data.points[1]);
+
+      return (
+        <div className="flex flex-col gap-6 w-full">
+          {/* Benefits Row - Horizontal Layout */}
+          <div className="flex justify-center gap-8 lg:gap-12 mb-2">
+            {benefits.map((benefit, idx) => {
+              let iconPath;
+              let bgColor = 'bg-[#3DA9FC]/10';
+              if (benefit.title.includes('Hardware')) {
+                iconPath = <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />;
+                bgColor = 'bg-blue-500/10';
+              } else if (benefit.title.includes('Speed')) {
+                iconPath = <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />;
+                bgColor = 'bg-amber-500/10';
+              } else {
+                iconPath = <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />;
+                bgColor = 'bg-green-500/10';
+              }
+
+              return (
+                <div key={idx} className="flex items-center gap-4 px-6 py-5 bg-white/60 backdrop-blur-sm rounded-2xl border border-slate-200/50 shadow-sm hover:shadow-md transition-all duration-300">
+                  <div className={`w-14 h-14 rounded-xl ${bgColor} flex items-center justify-center flex-shrink-0`}>
+                    <svg className="w-7 h-7 text-[#3DA9FC]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      {iconPath}
+                    </svg>
+                  </div>
+                  <div className="text-left">
+                    <h4 className="text-xl lg:text-2xl font-bold text-[#2E2E2E]">{benefit.title}</h4>
+                    <p className="text-lg text-slate-500 leading-snug">{benefit.description}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Main Comparison Section with VS */}
+          <div className="relative flex items-stretch gap-8 lg:gap-12">
+            {/* Old Way Card */}
+            <div className="flex-1 flex flex-col items-center justify-center py-8 px-14 lg:py-10 lg:px-20 bg-gradient-to-br from-slate-100 to-slate-50 rounded-[2rem] border-2 border-slate-200 relative overflow-hidden group transition-all duration-500">
+              {/* X watermark */}
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.03]">
+                <svg className="w-48 h-48 text-red-500" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+                </svg>
+              </div>
+
+              <div className="absolute top-4 left-4 px-3 py-1 bg-red-500/10 rounded-full border border-red-200">
+                <span className="text-[10px] font-bold text-red-500 uppercase tracking-wider">Old Way</span>
+              </div>
+
+              <div className="w-20 h-20 lg:w-24 lg:h-24 mb-6 rounded-2xl bg-slate-200/80 flex items-center justify-center">
+                <svg className="w-10 h-10 lg:w-12 lg:h-12 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+
+              <p className="text-3xl lg:text-4xl text-slate-600 font-bold text-center mb-4">{oldWay.mainText}</p>
+
+              {oldWay.metric && (
+                <div className="flex items-center gap-3 px-6 py-3 bg-red-50 rounded-xl border border-red-100">
+                  <svg className="w-7 h-7 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <p className="text-xl lg:text-2xl text-red-600 font-semibold">{oldWay.metric}</p>
+                </div>
+              )}
+            </div>
+
+            {/* VS Indicator */}
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+              <div className="w-14 h-14 lg:w-16 lg:h-16 rounded-full bg-white shadow-xl border-4 border-slate-100 flex items-center justify-center">
+                <span className="text-lg lg:text-xl font-black text-slate-600">VS</span>
+              </div>
+            </div>
+
+            {/* SchoolWay Card */}
+            <div className="flex-1 flex flex-col items-center justify-center py-8 px-14 lg:py-10 lg:px-20 bg-gradient-to-br from-[#3DA9FC]/20 via-[#3DA9FC]/10 to-[#38B000]/20 rounded-[2rem] border-2 border-[#3DA9FC]/50 relative overflow-hidden shadow-lg group transition-all duration-500 hover:shadow-xl hover:scale-[1.01]">
+              {/* Checkmark watermark */}
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.05]">
+                <svg className="w-48 h-48 text-green-500" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                </svg>
+              </div>
+
+              {/* Glow */}
+              <div className="absolute -top-20 -right-20 w-40 h-40 bg-[#38B000]/20 rounded-full blur-3xl pointer-events-none"></div>
+
+              <div className="absolute top-4 right-4 px-3 py-1 bg-[#38B000]/20 rounded-full border border-[#38B000]/30">
+                <span className="text-[10px] font-bold text-[#38B000] uppercase tracking-wider">SchoolWay</span>
+              </div>
+
+              <div className="w-20 h-20 lg:w-24 lg:h-24 mb-6 rounded-2xl bg-gradient-to-br from-[#3DA9FC] to-[#38B000] flex items-center justify-center shadow-lg relative z-10">
+                <svg className="w-10 h-10 lg:w-12 lg:h-12 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+              </div>
+
+              <p className="text-3xl lg:text-4xl text-[#1a1a1a] font-bold text-center mb-4 relative z-10">{newWay.mainText}</p>
+
+              {newWay.metric && (
+                <div className="flex items-center gap-3 px-6 py-3 bg-[#38B000]/15 rounded-xl border border-[#38B000]/25 relative z-10">
+                  <svg className="w-7 h-7 text-[#38B000]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  <p className="text-xl lg:text-2xl text-[#38B000] font-bold">{newWay.metric}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     // Team visual
     if (data.type === 'team') {
       return (
@@ -175,7 +307,7 @@ export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
         </div>
 
         {/* Main Content Grid */}
-        <div className={`${(data.mediaUrl || data.visualType || data.type === 'team') ? 'grid md:grid-cols-2 gap-12 lg:gap-24' : 'max-w-5xl mx-auto w-full'} flex-1 items-center min-h-0`}>
+        <div className={`${(data.mediaUrl || (data.visualType && data.visualType !== 'comparison') || data.type === 'team') ? 'grid md:grid-cols-2 gap-12 lg:gap-24' : 'max-w-5xl mx-auto w-full'} flex-1 items-center min-h-0`}>
           <div className="space-y-8 lg:space-y-12">
             {/* Title slide variant */}
             {data.type === 'title' && data.subtitle && (
@@ -191,91 +323,111 @@ export const Slide: React.FC<SlideProps> = ({ data, isActive }) => {
             )}
 
             {/* Subtitle for Content Slides */}
-            {data.type === 'content' && data.subtitle && (
+            {data.type === 'content' && data.subtitle && data.visualType !== 'comparison' && (
               <p className="text-xl text-slate-500 mb-8 font-medium leading-relaxed max-w-3xl text-center mx-auto">
                 {data.subtitle}
               </p>
             )}
 
+            {/* Inline Comparison Visual (full-width) */}
+            {data.visualType === 'comparison' && renderVisual()}
+
             {/* List variant - Premium Cards Pattern */}
-            <div className="flex flex-col gap-6">
-              {data.points?.map((point, idx) => {
-                const [title, description] = point.includes(': ') ? point.split(': ') : [null, point];
+            {data.visualType !== 'comparison' && (
+              <div className="flex flex-col gap-6">
+                {data.points?.map((point, idx) => {
+                  const [title, description] = point.includes(': ') ? point.split(': ') : [null, point];
 
-                // Icon selection based on content keywords
-                let iconPath = (
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                ); // Default Check
+                  // Icon selection based on content keywords
+                  let iconPath = (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  ); // Default Check
 
-                if (title?.includes('Revenue')) {
-                  // Dollar/Trend Down
-                  iconPath = (
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  );
-                } else if (title?.includes('Operational')) {
-                  // Phone/Chaos
-                  iconPath = (
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                  );
-                } else if (title?.includes('Scale')) {
-                  // Layers/Scale
-                  iconPath = (
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                  );
-                } else if (title?.includes('Passenger')) {
-                  // User Group/Passenger
-                  iconPath = (
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                  );
-                } else if (title?.includes('Notifications')) {
-                  // Bell
-                  iconPath = (
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                  );
-                } else if (title?.includes('Result')) {
-                  // Trophy/Star
-                  iconPath = (
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                  );
-                }
+                  if (title?.includes('Velocity')) {
+                    // Rocket/Speed
+                    iconPath = (
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    );
+                  } else if (title?.includes('Pipeline')) {
+                    // Calendar/Queue
+                    iconPath = (
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    );
+                  } else if (title?.includes('Engagement')) {
+                    // Heart/Users
+                    iconPath = (
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    );
+                  } else if (title?.includes('Revenue')) {
+                    // Dollar/Trend Down
+                    iconPath = (
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    );
+                  } else if (title?.includes('Operational')) {
+                    // Phone/Chaos
+                    iconPath = (
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    );
+                  } else if (title?.includes('Scale')) {
+                    // Layers/Scale
+                    iconPath = (
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    );
+                  } else if (title?.includes('Passenger')) {
+                    // User Group/Passenger
+                    iconPath = (
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    );
+                  } else if (title?.includes('Notifications')) {
+                    // Bell
+                    iconPath = (
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    );
+                  } else if (title?.includes('Result')) {
+                    // Trophy/Star
+                    iconPath = (
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                    );
+                  }
 
 
-                return (
-                  <div
-                    key={idx}
-                    className="flex gap-6 lg:gap-8 bg-white/80 backdrop-blur-sm p-6 lg:p-8 rounded-[2rem] border border-white/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_40px_-12px_rgba(61,169,252,0.2)] hover:border-[#3DA9FC]/40 hover:-translate-y-1 transition-all duration-500 group relative overflow-hidden stagger-item"
-                  >
-                    {/* Hover Glow Effect */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-[#3DA9FC]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                  return (
+                    <div
+                      key={idx}
+                      className="flex gap-6 lg:gap-8 bg-white/80 backdrop-blur-sm p-6 lg:p-8 rounded-[2rem] border border-white/50 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_40px_-12px_rgba(61,169,252,0.2)] hover:border-[#3DA9FC]/40 hover:-translate-y-1 transition-all duration-500 group relative overflow-hidden stagger-item"
+                    >
+                      {/* Hover Glow Effect */}
+                      <div className="absolute inset-0 bg-gradient-to-br from-[#3DA9FC]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-                    {/* Icon Container */}
-                    <div className="flex-shrink-0 relative z-10">
-                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#F0F7FF] to-[#E0F0FF] border border-[#3DA9FC]/10 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500 shadow-sm">
-                        <svg className="w-7 h-7 text-[#3DA9FC] drop-shadow-sm transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                          {iconPath}
-                        </svg>
+                      {/* Icon Container */}
+                      <div className="flex-shrink-0 relative z-10">
+                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#F0F7FF] to-[#E0F0FF] border border-[#3DA9FC]/10 flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500 shadow-sm">
+                          <svg className="w-7 h-7 text-[#3DA9FC] drop-shadow-sm transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                            {iconPath}
+                          </svg>
+                        </div>
+                      </div>
+
+                      {/* Content */}
+                      <div className="flex flex-col gap-2 pt-1.5 relative z-10">
+                        {title && (
+                          <h3 className="text-2xl font-bold text-[#1a1a1a] tracking-tight group-hover:text-[#0066CC] transition-colors duration-300">
+                            {title}
+                          </h3>
+                        )}
+                        <p className={`text-lg text-slate-600/90 leading-relaxed font-medium ${!title ? 'text-2xl text-[#2E2E2E]' : ''}`}>
+                          {description}
+                        </p>
                       </div>
                     </div>
-
-                    {/* Content */}
-                    <div className="flex flex-col gap-2 pt-1.5 relative z-10">
-                      {title && (
-                        <h3 className="text-2xl font-bold text-[#1a1a1a] tracking-tight group-hover:text-[#0066CC] transition-colors duration-300">
-                          {title}
-                        </h3>
-                      )}
-                      <p className={`text-lg text-slate-600/90 leading-relaxed font-medium ${!title ? 'text-2xl text-[#2E2E2E]' : ''}`}>
-                        {description}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          {/* Visual Container - Only render if there is something to show */}
-          {(data.mediaUrl || data.visualType || data.type === 'team') && (
+          {/* Visual Container - Only render if there is something to show (not comparison) */}
+          {(data.mediaUrl || (data.visualType && data.visualType !== 'comparison') || data.type === 'team') && (
             <div className={`flex items-center justify-center h-full relative overflow-hidden ${data.type === 'title'
               ? 'z-20'
               : 'bg-[#F7F9FB] rounded-[3.5rem] p-4 lg:p-8 border border-slate-100 shadow-inner'

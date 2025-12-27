@@ -44,11 +44,12 @@ export const PITCH_CONTENT: SlideData[] = [
   {
     id: 5,
     type: 'content',
+    visualType: 'comparison',
     title: 'Why We Win',
+    subtitle: 'Zero-Hardware|No GPS boxes. Drivers use their own phones.|Speed|Onboard 100 buses in minutes, not weeks.|Value Shift|We sell revenue growth, not fuel savings.',
     points: [
-      'Zero-Hardware: Smartphone-only deployment ($0 upfront).',
-      'Revenue Growth: We help fleets unlock anxious parents.',
-      'Zero-Training UX: Built for non-technical drivers.'
+      'Old Way|$500 Hardware + Tech Install|3-4 weeks setup',
+      'SchoolWay|App Download + Instant Start|< 5 minutes'
     ]
   },
   {
