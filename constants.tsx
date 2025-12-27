@@ -60,7 +60,7 @@ export const PITCH_CONTENT: SlideData[] = [
     points: [
       'Validation: Georgia & Kazakhstan (10k buses).',
       'Growth: Brazil, Mexico, Indonesia (270k buses).',
-      'Revenue: $54M ARR Opportunity at $9/bus/mo.'
+      'Revenue: $100M+ ARR at $9-29/bus/mo.'
     ]
   },
   {
